@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Elite Events Catering Hub</title>
+    <!-- CDN Styles -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&family=Playfair+Display&display=swap" rel="stylesheet" />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <style>
+        /* Your existing styles here */
+    </style>
+</head>
+<body>
+<!-- Your existing content -->
+
+<!-- Contact/Booking Form -->
+<section id="booking" class="booking-section">
+    <div class="container">
+        <h2>Book Your Event</h2>
+        <form id="bookingForm">
+            <div class="mb-3">
+                <label for="FullName" class="form-label">Full Name</label>
+                <input type="text" id="FullName" name="FullName" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label for="Email" class="form-label">Email</label>
+                <input type="email" id="Email" name="Email" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label for="Phone" class="form-label">Phone</label>
+                <input type="tel" id="Phone" name="Phone" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label for="EventType" class="form-label">Event Type</label>
+                <select id="EventType" name="EventType" class="form-control" required>
+                    <option value="">Select an event type</option>
+                    <option value="Wedding">Wedding</option>
+                    <option value="Corporate">Corporate Event</option>
+                    <option value="Birthday">Birthday Party</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="EventDate" class="form-label">Event Date</label>
+                <input type="date" id="EventDate" name="EventDate" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label for="NumberOfGuests" class="form-label">Number of Guests</label>
+                <input type="number" id="NumberOfGuests" name="NumberOfGuests" min="1" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label for="AdditionalInfo" class="form-label">Additional Information</label>
+                <textarea id="AdditionalInfo" name="AdditionalInfo" rows="4" class="form-control"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Submit</button>
+        </form>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init();
+
+    document.getElementById('bookingForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+
+        // First create client
+        try {
+            const clientResponse = await fetch('/clients', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    FullName: data.FullName,
+                    Email: data.Email,
+                    Phone: data.Phone
+                })
+            });
+            if (!clientResponse.ok) throw new Error('Failed to create client');
+            const clientData = await clientResponse.json();
+
+            // Then create event with newly created ClientID
+            const eventResponse = await fetch('/events', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ClientID: clientData.ClientID,
+                    EventType: data.EventType,
+                    EventDate: data.EventDate,
+                    NumberOfGuests: parseInt(data.NumberOfGuests),
+                    AdditionalInfo: data.AdditionalInfo || ''
+                })
+            });
+            if (!eventResponse.ok) throw new Error('Failed to create event');
+            alert('Thank you! Your event booking has been submitted.');
+            this.reset();
+        } catch (error) {
+            alert('Error submitting form: ' + error.message);
+        }
+    });
+</script>
+</body>
+</html>
